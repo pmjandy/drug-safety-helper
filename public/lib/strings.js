@@ -1,0 +1,133 @@
+// 화면 문구. 모든 문구는 금지 표현 검사(tests/banned.test.mjs) 대상이다.
+// 날짜가 줄바꿈되지 않게 하이픈을 줄바꿈 없는 하이픈(U+2011)으로 바꾼다
+const nb = (d) => String(d).replace(/-/g, '\u2011');
+export const S = {
+  appName: '우리 집 약 안전 도우미',
+  disclaimer: '이 서비스는 공공데이터를 보여 줄 뿐 진단·처방이 아니에요. 복용은 의사·약사와 상담하세요.',
+  close: '닫기',
+  emergency: '응급 119',
+  nav: { name: '이름으로 찾기', shape: '모양으로 찾기', basket: '내 약 바구니', profile: '내 정보' },
+
+  name: {
+    title: '약 이름으로 찾기',
+    label: '제품명 또는 업체명',
+    placeholder: '예: 타이레놀, ㅌㅇㄹㄴ',
+    hint: '한 글자부터 찾을 수 있어요. 초성은 두 글자부터예요.',
+    empty: '찾지 못했어요. 이름을 줄여서 다시 검색해 보세요. 시럽·연고 같은 일부 약은 데이터에 없어 검색되지 않을 수 있어요.',
+    count: (n) => `${n.toLocaleString()}개를 찾았어요`,
+  },
+
+  shape: {
+    title: '알약 모양으로 찾기',
+    notice: '모양이 같은 약이 여러 개일 수 있어요. 포장이나 처방전으로 꼭 확인하세요.',
+    shape: '모양', color: '색', mark: '각인 문자', markHint: '앞·뒤 구분 없이 일부만 입력해도 돼요', line: '분할선', form: '제형',
+    lineOptions: [['', '상관없음'], ['none', '없음'], ['-', '일자(-)'], ['+', '십자(+)'], ['etc', '기타']],
+    submit: '모양으로 찾기',
+    needOne: '조건을 하나 이상 골라 주세요.',
+    empty: '조건에 맞는 약을 찾지 못했어요. 각인을 줄이거나 색 조건을 빼 보세요.',
+    capped: (n) => `${n.toLocaleString()}개가 맞아요. 조건을 더 골라 주세요. 앞의 200개만 보여 드려요.`,
+    count: (n) => `${n.toLocaleString()}개를 찾았어요`,
+    reset: '조건 지우기',
+  },
+
+  card: { noPhoto: '사진 없음', otc: '일반의약품', etc: '전문의약품', more: '20개 더 보기', old: '현재 허가 목록에 없는 약' },
+
+  detail: {
+    notFound: '이 약 정보를 찾을 수 없어요(데이터 기준일 이후 바뀌었을 수 있어요).',
+    noSummary: '이 약은 공식 요약 설명이 없어요. 약사에게 문의하세요.',
+    shapeInfo: '모양 정보',
+    fields: { chart: '성상', shape: '모양', color: '색', print: '각인', line: '분할선', form: '제형', size: '크기(mm)' },
+    front: '앞', back: '뒤',
+    durTitle: 'DUR 주의 정보',
+    durLimit: (d) => `식약처 DUR 성분정보 공공데이터(${d ? `${nb(d)} 받음` : '받은 날짜 모름'}) 기준이에요. 의약품안전나라에 최근 추가된 일부 규칙은 빠져 있을 수 있어요.`,
+    badges: { cap: '용량주의', period: '투여기간주의', split: '서방정분할주의', preg: '임부금기', elder: '노인주의', age: '특정연령대금기' },
+    contra: (n) => `DUR 병용금기 상대 성분 ${n}개`,
+    ingr: '주성분',
+    sections: { efcy: '효능', use: '사용법', warn: '사용 전 경고', atpn: '주의사항', intrc: '상호작용', se: '부작용', deposit: '보관법' },
+    source: '공식 정보(식품의약품안전처 e약은요) 원문을 그대로 보여 드려요.',
+    updated: (d) => `e약은요 수정일 ${d}`,
+    old: '이 약은 현재 의약품 허가 목록에 없어요. 허가가 취하되었거나 이름이 바뀌었을 수 있어요.',
+    add: '내 약 바구니에 담기', added: '담김 (빼기)', full: '최대 10개까지 담을 수 있어요.',
+  },
+
+  recall: {
+    title: '회수·판매중지 정보 있음',
+    caution: '모든 제조번호가 대상이 아닐 수 있어요. 가지고 계신 약의 제조번호를 포장에서 확인하세요.',
+    forced: '강제 회수', voluntary: '자진 회수',
+    past: (n) => `과거 회수 이력 ${n}건`,
+    none: (d) => `데이터 기준일(${d})까지 회수·판매중지 목록에서 찾지 못했어요. 최신 정보는 의약품안전나라에서 확인하세요.`,
+    link: '의약품안전나라 열기',
+  },
+
+  basket: {
+    title: '내 약 바구니',
+    empty: '약을 담으면 DUR 목록의 주의 조합이 있는지 확인할 수 있어요.',
+    remove: '빼기', clear: '바구니와 내 정보 모두 지우기', confirmClear: '바구니와 입력한 정보를 모두 지울까요?',
+    notStored: '이 브라우저에서는 저장되지 않아요(창을 닫으면 사라져요).',
+    reset: '저장된 바구니를 읽지 못해 비웠어요.',
+    gone: (d) => `현재 데이터에 없는 약(기준일 ${d})`,
+    goneNote: '현재 데이터에 없는 약은 검사에서 빠졌어요.',
+    listTitle: (n) => `담은 약 ${n}개`,
+    summary: (c) => `병용금기 ${c.contra}건 · 같은 성분 ${c.same}건 · 효능군중복 ${c.efcy}건 · 나에게 주의 ${c.caution}건 · 회수 ${c.recall}건`,
+    summaryLabel: '검사 요약',
+    search: '약 더 찾기',
+  },
+
+  check: {
+    title: '함께 먹어도 될까?',
+    needTwo: '두 개 이상 담으면 확인할 수 있어요.',
+    contra: '병용금기', same: '같은 성분 중복', efcy: '효능군중복',
+    contraLabel: 'DUR 병용금기',
+    sameCard: (n) => `같은 성분이 들어 있어요: ${n}`,
+    efcyCard: (g) => `같은 효능군이에요: ${g}`,
+    series: '계열',
+    ingr: '해당 성분',
+    reason: 'DUR 원문',
+    noReason: 'DUR 원문에 사유가 적혀 있지 않아요.',
+    none: '목록에서 찾지 못했어요.',
+    allClear: 'DUR 목록에서 함께 쓰면 안 되는 조합을 찾지 못했어요. 안전하다는 뜻은 아니에요. 약사와 상담하세요.',
+    partial: (names) => `일부 약은 확인하지 못했어요: ${names}. 확인한 약들 사이에서는 DUR 목록의 조합을 찾지 못했어요. 약사와 상담하세요.`,
+    unchecked: (names) => `확인하지 못한 약(성분 정보 없음): ${names}`,
+    note: '성분 정보가 있는 약만 서로 비교했어요. 결과는 DUR 공공데이터 기준이며 진단이 아니에요.',
+    limitTitle: '이 검사로 알 수 없는 것',
+    limit: (d) => `식약처 DUR 성분정보 공공데이터(${d ? `${nb(d)} 받음` : '받은 날짜 모름'})로 확인했어요. 의약품안전나라에 최근 추가된 일부 병용금기, 특히 여러 성분이 섞인 약의 규칙은 아직 공공데이터에 없어서 찾지 못할 수 있어요. 처방약이 있거나 새로 먹는 약이 있다면 약사에게 꼭 확인하세요.`,
+  },
+
+  caution: {
+    title: '나에게 주의할 점',
+    profile: (p) => `내 정보: ${p}`,
+    noProfile: '내 정보를 입력하지 않았어요.',
+    edit: '내 정보 입력·수정',
+    ageMissing: '나이를 입력하면 연령 관련 주의도 확인할 수 있어요.',
+    elder: '노인주의', age: '특정연령대금기', ageCheck: '연령 기준 확인 필요', preg: '임부금기',
+    pregUnknown: (n) => `임신 중이라면 확인이 필요한 약 ${n}개`,
+    none: '입력한 정보 기준으로 DUR 주의 목록에서 찾지 못했어요. 안전하다는 뜻은 아니에요.',
+    noText: 'DUR 원문에 설명이 없어요.',
+  },
+
+  recallList: {
+    title: '회수·판매중지 확인',
+    similar: '이름이 비슷한 제품',
+  },
+
+  profile: {
+    title: '내 정보',
+    intro: '입력하면 나이·임신과 관련된 DUR 주의 목록을 함께 확인해요. 모두 선택 사항이에요.',
+    local: '입력 정보는 이 기기에만 저장돼요.',
+    age: '만 나이', ageHint: '0~120 사이 숫자. 비워 두면 입력 안 함',
+    months: '개월 (1세 미만)', monthsHint: '0~11 사이 숫자',
+    preg: '임신 여부', yes: '예', no: '아니오', unset: '입력 안 함',
+    save: '저장', saved: '저장했어요.',
+    ageError: '0~120 사이로 입력해 주세요.', monthsError: '0~11개월 사이로 입력해 주세요.',
+    clear: '내 정보 지우기', cleared: '내 정보를 지웠어요.',
+    back: '바구니로 돌아가기',
+    summary: (p) => [p.age == null ? null : p.age === 0 && p.ageMonths != null ? `${p.ageMonths}개월` : `만 ${p.age}세`,
+      p.pregnant === 'yes' ? '임신 중' : p.pregnant === 'no' ? '임신 아님' : null].filter(Boolean).join(' · '),
+  },
+
+  footer: { sources: '데이터 출처', stale: (d) => `데이터가 오래됐어요(기준일 ${d}).`, note: '공공데이터포털 개방 데이터를 가공했어요. 비상업 교육용 프로젝트예요.' },
+  loading: '불러오는 중이에요…',
+  loadError: '정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+  retry: '다시 시도',
+  home: '처음으로',
+};

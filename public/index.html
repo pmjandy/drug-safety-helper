@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리 집 약 안전 도우미</title>
+  <meta name="description" content="약 이름이나 알약 모양으로 공공데이터 속 의약품 정보를 찾아보는 비상업 교육용 웹앱">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app">본문으로 건너뛰기</a>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a href="/" data-link class="brand">우리 집 약 안전 도우미</a>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="/search" data-link>이름</a>
+        <a href="/shape" data-link>모양</a>
+        <a href="/basket" data-link>바구니 <span id="basket-count" class="count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+  <a id="emergency" class="emergency" href="tel:119">응급 119</a>
+  <div class="wrap">
+    <div id="disclaimer" class="disclaimer" role="note"></div>
+    <p id="stale" class="notice warn" role="alert" hidden></p>
+  </div>
+  <main id="app" class="wrap" tabindex="-1"></main>
+  <footer id="footer" class="wrap site-foot"></footer>
+  <noscript><p class="wrap">이 서비스는 자바스크립트가 필요해요.</p></noscript>
+</body>
+</html>

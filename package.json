@@ -1,0 +1,13 @@
+{
+  "name": "drug-safety-helper",
+  "private": true,
+  "type": "module",
+  "description": "우리 집 약 안전 도우미 — 공공데이터 기반 비상업 교육용 웹앱",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "collect": "node scripts/collect.mjs",
+    "build:data": "node --max-old-space-size=6144 scripts/build.mjs",
+    "test": "node --test tests/"
+  },
+  "engines": { "node": ">=18" }
+}
