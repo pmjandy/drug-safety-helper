@@ -383,7 +383,7 @@ function viewBasket() {
     const list = h('ul', { class: 'basket' }, drugs.map((x) => h('li', {},
       x.rec ? link(`/drug/${x.itemSeq}`, {}, x.name) : h('span', {}, x.name, ' ', h('span', { class: 'tag muted' }, S.basket.gone(base))),
       h('button', { type: 'button', class: 'btn secondary small', 'aria-label': `${x.name} ${S.basket.remove}`, onclick: () => { basket.remove(x.itemSeq); updateBasketCount(); render(); } }, S.basket.remove))));
-    wrap.replaceChildren(
+    wrap.replaceChildren(...[
       ...notes,
       h('p', { class: 'summary', role: 'status' }, h('span', { class: 'sr-only' }, `${S.basket.summaryLabel}: `), S.basket.summary(r.counts)),
       h('h2', {}, S.basket.listTitle(drugs.length)),
@@ -393,7 +393,7 @@ function viewBasket() {
       checkSection(r, collectedAt(meta, 'D2b')),
       cautionSection(r, v.profile),
       recallSection(r, collectedAt(meta, 'D4')),
-      h('button', { type: 'button', class: 'btn secondary', onclick: () => { if (confirm(S.basket.confirmClear)) { basket.clearAll(); updateBasketCount(); render(); } } }, S.basket.clear));
+      h('button', { type: 'button', class: 'btn secondary', onclick: () => { if (confirm(S.basket.confirmClear)) { basket.clearAll(); updateBasketCount(); render(); } } }, S.basket.clear)].filter(Boolean));
   };
   render();
   return [h('h1', {}, S.basket.title), wrap];
