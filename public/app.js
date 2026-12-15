@@ -1,10 +1,11 @@
-// 우리 집 약 안전 도우미 — F1 이름 검색, F2 모양 검색, F3 상세, F4 바구니(F5·F11·F6·F7 검사), 내 정보, 공통(F10)
+// 우리 집 약 안전 도우미 — F1 이름 검색, F2 모양 검색, F3 상세, F4 바구니(F5·F11·F6·F7 검사), 내 정보, F8·F9 근처 약국·상비약, 공통(F10)
 // 원문은 모두 textContent 로만 넣는다(innerHTML 금지, PRD 4.3).
 import { S } from './lib/strings.js';
 import { buildNameIndex, searchByName, FLAG } from './lib/search.js';
 import { buildShapeIndex, searchByShape, hasCondition, ETC } from './lib/shape.js';
 import * as basket from './lib/basket.js';
 import { analyze, recallFor } from './lib/safety.js';
+import { pharmacyStatus, seoulNow, STATUS, fmtDistance, regionsNear, nearest, RADII, telHref, kakaoMap, naverMap, HOLIDAYS_UNTIL } from './lib/nearby.js';
 
 const PAGE = 20;
 const STALE_DAYS = 45;
@@ -388,7 +389,7 @@ function viewBasket() {
       h('h2', {}, S.basket.listTitle(drugs.length)),
       list,
       r.gone.length ? h('p', { class: 'hint' }, S.basket.goneNote) : null,
-      h('div', { class: 'actions' }, link('/search', { class: 'btn secondary' }, S.basket.search)),
+      h('div', { class: 'actions' }, link('/search', { class: 'btn secondary' }, S.basket.search), link('/nearby', { class: 'btn secondary' }, S.nav.nearby)),
       checkSection(r, collectedAt(meta, 'D2b')),
       cautionSection(r, v.profile),
       recallSection(r, collectedAt(meta, 'D4')),
@@ -396,6 +397,124 @@ function viewBasket() {
   };
   render();
   return [h('h1', {}, S.basket.title), wrap];
+}
+
+// ---------- F8 근처 약국 · F9 상비약 파는 곳 ----------
+// 위치는 거리 계산에만 쓰고 저장·전송하지 않는다(주소창에도 넣지 않는다). 지역 선택만 주소창에 남긴다.
+const STORE_GUIDE = 'https://nedrug.mfds.go.kr/PPOAE00';
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error('unsupported')); return; }
+    const timer = setTimeout(() => reject(new Error('timeout')), 10000);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { clearTimeout(timer); resolve([p.coords.latitude, p.coords.longitude]); },
+      (e) => { clearTimeout(timer); reject(e); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  });
+}
+function placeItem(row, type, km, now) {
+  const [name, addr, tel, lat, lon, times] = row;
+  const st = type === 'store' ? 'none' : pharmacyStatus(times, now);
+  const telLink = telHref(tel);
+  return h('li', { class: 'place' },
+    h('h3', {}, name),
+    h('p', { class: 'place-meta' },
+      km != null ? h('span', { class: 'dist' }, fmtDistance(km)) : null,
+      h('span', { class: `state state-${st}` }, STATUS[st])),
+    h('p', { class: 'hint' }, addr),
+    h('div', { class: 'place-actions' },
+      telLink ? h('a', { class: 'btn small', href: telLink, 'aria-label': `${name} ${S.nearby.tel} ${tel}` }, `${S.nearby.tel} ${tel}`) : h('span', { class: 'hint' }, S.nearby.noTel),
+      h('a', { class: 'btn secondary small', href: kakaoMap(name, lat, lon), target: '_blank', rel: 'noopener', 'aria-label': `${name} ${S.nearby.kakao}` }, S.nearby.kakao),
+      h('a', { class: 'btn secondary small', href: naverMap(name, addr), target: '_blank', rel: 'noopener', 'aria-label': `${name} ${S.nearby.naver}` }, S.nearby.naver)));
+}
+function viewNearby(params) {
+  const type = params.get('type') === 'store' ? 'store' : 'pharmacy';
+  const base = `/data/${type}`;
+  const out = h('div', { 'aria-live': 'polite' });
+  const msg = h('div', {});
+  const sido = h('select', { id: 'sido', name: 'sido' });
+  const sgg = h('select', { id: 'sgg', name: 'sgg', disabled: true });
+  const qs = (region) => { const p = new URLSearchParams(); if (type === 'store') p.set('type', 'store'); if (region) p.set('region', region); const s = p.toString(); return `/nearby${s ? `?${s}` : ''}`; };
+  const tab = (t, label) => link(t === 'store' ? '/nearby?type=store' : '/nearby', { class: type === t ? 'active' : '', 'aria-current': type === t ? 'page' : null }, label);
+
+  let index = [];
+  const fillSgg = (sd, selected) => {
+    const list = index.filter((r) => r.sido === sd).sort((a, b) => a.sgg.localeCompare(b.sgg, 'ko'));
+    sgg.replaceChildren(h('option', { value: '' }, S.nearby.choose), ...list.map((r) => h('option', { value: r.id, selected: r.id === selected }, r.sgg)));
+    sgg.disabled = !list.length;
+  };
+  const showRegion = async (id) => {
+    const rg = index.find((r) => r.id === id); if (!rg) return;
+    history.replaceState(null, '', qs(id));
+    out.replaceChildren(loading());
+    let rows;
+    try { rows = await getJson(`${base}/${id}.json`); } catch { out.replaceChildren(loadError(() => showRegion(id))); return; }
+    const sorted = [...rows].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+    const now = seoulNow();
+    const ul = h('ul', { class: 'places' });
+    const more = h('button', { type: 'button', class: 'btn secondary' });
+    let shown = 0;
+    const step = () => {
+      ul.append(...sorted.slice(shown, shown + PAGE).map((row) => placeItem(row, type, null, now)));
+      shown = Math.min(sorted.length, shown + PAGE);
+      more.hidden = shown >= sorted.length; more.textContent = S.nearby.more(sorted.length - shown);
+    };
+    more.addEventListener('click', step);
+    step();
+    out.replaceChildren(h('h2', {}, `${rg.sido} ${rg.sgg}`), h('p', { class: 'status' }, sorted.length ? S.nearby.regionCount(sorted.length) : S.nearby.regionEmpty), ul, more);
+  };
+  sido.addEventListener('change', () => { fillSgg(sido.value); out.replaceChildren(); });
+  sgg.addEventListener('change', () => { if (sgg.value) showRegion(sgg.value); });
+
+  const fallback = () => {
+    msg.replaceChildren(h('p', { class: 'notice warn', role: 'alert' }, S.nearby.noLocation));
+    out.replaceChildren();
+    sido.focus();
+  };
+  const locate = async () => {
+    msg.replaceChildren(h('p', { class: 'status', role: 'status' }, S.nearby.locating));
+    let pos;
+    try { pos = await getPosition(); } catch { fallback(); return; }
+    msg.replaceChildren();
+    out.replaceChildren(loading());
+    try {
+      const [lat, lon] = pos;
+      const files = regionsNear(index, lat, lon, RADII.at(-1));
+      const rows = (await Promise.all(files.map((r) => getJson(`${base}/${r.id}.json`)))).flat();
+      const res = nearest(rows, lat, lon);
+      if (!res.items.length) { out.replaceChildren(h('p', { class: 'status' }, S.nearby.nothing)); return; }
+      const now = seoulNow();
+      out.replaceChildren(...[
+        res.expanded ? h('p', { class: 'notice info' }, S.nearby.expanded) : null,
+        h('p', { class: 'status' }, S.nearby.found(res.items.length, res.radius)),
+        h('ul', { class: 'places' }, res.items.map((x) => placeItem(x.row, type, x.km, now)))].filter(Boolean));
+    } catch { out.replaceChildren(loadError(locate)); }
+  };
+
+  const wrap = h('div', {}, loading());
+  (async () => {
+    let meta;
+    try { [index, meta] = await Promise.all([getJson(`${base}/index.json`), getMeta().catch(() => null)]); } catch { wrap.replaceChildren(loadError(() => route())); return; }
+    const sidos = [...new Set(index.map((r) => r.sido))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const want = index.find((r) => r.id === params.get('region'));
+    sido.replaceChildren(h('option', { value: '' }, S.nearby.choose), ...sidos.map((s) => h('option', { value: s, selected: want?.sido === s }, s)));
+    if (want) fillSgg(want.sido, want.id); else fillSgg('');
+    const d = collectedAt(meta, type === 'store' ? 'D6' : 'D5');
+    wrap.replaceChildren(...[
+      type === 'store'
+        ? h('div', { class: 'notice info' }, h('p', {}, S.nearby.storeNote, ' ', h('a', { href: STORE_GUIDE, target: '_blank', rel: 'noopener' }, S.nearby.storeLink)), h('p', {}, S.nearby.storeHours))
+        : h('p', { class: 'notice info' }, S.nearby.hoursNote, ' ', S.nearby.holidayNote(HOLIDAYS_UNTIL)),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: locate }, S.nearby.useLocation)),
+      h('p', { class: 'hint' }, S.nearby.locationPrivacy),
+      msg,
+      h('fieldset', { class: 'region' }, h('legend', {}, S.nearby.pickRegion),
+        h('div', { class: 'field' }, h('label', { for: 'sido' }, S.nearby.sido), sido),
+        h('div', { class: 'field' }, h('label', { for: 'sgg' }, S.nearby.sgg), sgg)),
+      d ? h('p', { class: 'hint' }, S.nearby.base(d)) : null,
+      out].filter(Boolean));
+    if (want) showRegion(want.id);
+  })();
+  return [h('nav', { class: 'tabs', 'aria-label': '찾을 곳' }, tab('pharmacy', S.nearby.tabPharmacy), tab('store', S.nearby.tabStore)), h('h1', {}, S.nearby.title), wrap];
 }
 
 // ---------- 내 정보 (F6 입력) ----------
@@ -484,6 +603,7 @@ function route() {
   else if (path === '/shape') view = viewShape(url.searchParams);
   else if (path === '/basket') view = viewBasket();
   else if (path === '/profile') view = viewProfile();
+  else if (path === '/nearby') view = viewNearby(url.searchParams);
   else view = viewName(url.searchParams);
   for (const a of document.querySelectorAll('.site-nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === path);
   disclaimer(path);

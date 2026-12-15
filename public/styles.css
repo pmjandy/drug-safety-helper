@@ -150,3 +150,20 @@ summary { cursor: pointer; font-weight: 600; }
 [aria-invalid=true] { border-color: var(--err) !important; }
 .basket li .btn { flex: 0 0 auto; white-space: nowrap; }
 .btn { white-space: nowrap; }
+
+/* M3 근처 약국·상비약 */
+.places { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 10px; }
+.place { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.place h3 { margin: 0 0 4px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.place .hint { margin: 4px 0; overflow-wrap: anywhere; }
+.place-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.dist { font-weight: 700; }
+.state { font-size: .9rem; padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); }
+.state-open { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+.state-closing { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); font-weight: 600; }
+.state-closed, .state-none, .state-holidayNone { color: var(--ink-soft); }
+.place-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.region { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.region legend { font-weight: 700; padding: 0 4px; }
+.region .field { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; }
+.region select { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); min-width: 0; }
