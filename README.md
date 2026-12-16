@@ -7,7 +7,6 @@
 
 <p>
   <img src="docs/images/screen-home.png" alt="첫 화면: 기능 카드 4개와 응급 119 카드" width="64%">
-  <img src="docs/images/screen-search-mobile.png" alt="휴대폰 이름 검색 화면" width="30%">
 </p>
 
 ## 주요 기능
@@ -33,12 +32,11 @@
 
 - **기술**: HTML · CSS · 바닐라 JavaScript(ES 모듈). 프레임워크와 외부 패키지가 없습니다.
 - **배포**: Vercel 정적 호스팅. `vercel.json`이 모든 경로를 `index.html`로 돌리고(SPA), CSP로 외부 스크립트를 막습니다.
-- **폰트**: Space Grotesk · Noto Sans KR을 `public/fonts/`에서 직접 제공합니다(SIL OFL 1.1).
-- **모델 없음**: 머신러닝을 쓰지 않고, 공공데이터 규칙을 그대로 조회합니다.
+- **폰트**: Space Grotesk · Noto Sans KR을 `public/fonts/`에서 직접 제공합니다(SIL OFL 1.1)
 
 ## 사용한 데이터
 
-모두 공공데이터포털의 **이용허락범위 제한 없음** 데이터입니다. 행 수는 2026-12-15 수집 기준입니다.
+모두 공공데이터포털의 **이용허락범위 제한 없음** 데이터입니다. (2026-12-15 수집 기준)
 
 | ID | 데이터 | 제공 기관 | 행 수 | 쓰는 곳 |
 |---|---|---|---:|---|
@@ -54,42 +52,6 @@
 가공된 결과(`public/data/`)만 저장소에 있고, 원본 수집본과 API 키는 올리지 않습니다.
 화면의 외부 링크(의약품안전나라, 카카오맵, 네이버 지도, 전화)는 링크만 열 뿐 사용자 데이터를 보내지 않습니다.
 
-## 로컬에서 실행하기
-
-Node.js 18 이상이 필요합니다. 설치할 패키지는 없습니다.
-
-```bash
-git clone https://github.com/pmjandy/drug-safety-helper.git
-cd drug-safety-helper
-npm run dev          # http://127.0.0.1:5173
-npm test             # 자동 테스트 90개
-```
-
-가공된 데이터가 저장소에 들어 있으므로 위 두 줄이면 바로 실행됩니다.
-
-### 데이터를 새로 받을 때
-
-1. [공공데이터포털](https://www.data.go.kr)에서 위 API들의 활용신청을 하고, 프로젝트 폴더에 `.env`를 만듭니다. **`.env`는 절대 커밋하지 마세요.**
-
-   ```bash
-   MFDS_DRUG_SUMMARY_KEY=   # D1
-   MFDS_DUR_KEY=            # D2
-   MFDS_DUR_INGR_KEY=       # D2b
-   MFDS_PILL_ID_KEY=        # D3
-   MFDS_RECALL_KEY=         # D4
-   NMC_PHARMACY_KEY=        # D5
-   MFDS_PRODUCT_PERMIT_KEY= # D7
-   # 개별 키가 없으면 DATA_GO_KR_KEY 하나로 대신합니다.
-   ```
-
-2. D6은 공공데이터포털에서 CSV로 받아 `건강_안전상비의약품 판매업소.csv` 이름으로 프로젝트 폴더에 둡니다.
-3. 수집과 가공을 실행합니다.
-
-   ```bash
-   npm run collect      # data/raw/ 에 저장. 일일 호출 한도에 걸리면 다음 날 같은 명령으로 이어받기
-   npm run build:data   # public/data/ 생성
-   npm test
-   ```
 
 ## 폴더 구성
 
