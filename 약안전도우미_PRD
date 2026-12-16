@@ -1,4 +1,4 @@
-# 우리 집 약 안전 도우미 — PRD (기능 정의와 필요 데이터)
+# 우리 집 약 안전 도우미 — PRD
 
 > 상태: **v1.0 · 배포 완료 (2026-12-15)** · 작성일 2026-12-15 · 저장소 [pmjandy/drug-safety-helper](https://github.com/pmjandy/drug-safety-helper)
 > 원칙: 모델 학습 없음(규칙 기반 조회) · 공공데이터포털 "이용허락범위 제한 없음" 데이터만 사용 · 비상업 교육용 · 정적 파일 배포(Vercel)
