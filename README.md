@@ -10,7 +10,7 @@
   <img src="docs/images/screen-home.png" alt="첫 화면: 기능 카드 4개와 응급 119 카드" width="64%">
 </p>
 
-## 🛜 Vercel url
+## 🛜 Vercel URL
 https://drug-safety-helper-ag5v2fbo8-pmjandy.vercel.app
 
 ## ⚙️ 주요 기능
