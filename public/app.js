@@ -586,9 +586,9 @@ async function footer() {
     const days = oldest ? (Date.now() - Date.parse(oldest)) / 86400000 : 0;
     const stale = document.getElementById('stale');
     if (days > STALE_DAYS) { stale.textContent = S.footer.stale(oldest); stale.hidden = false; }
-    el.replaceChildren(h('h2', {}, S.footer.sources),
-      h('ul', {}, meta.datasets.map((x) => h('li', {}, `${x.org} · ${x.name} · ${x.collectedAt ?? ''}`))),
-      h('p', {}, S.footer.note));
+    el.replaceChildren(h('p', {}, S.footer.note),
+      h('details', { class: 'sources' }, h('summary', {}, S.footer.summary(meta.datasets.length, oldest ?? '')),
+        h('ul', {}, meta.datasets.map((x) => h('li', {}, `${x.org} · ${x.name} · ${x.collectedAt ?? ''}`)))));
   } catch { el.replaceChildren(h('p', {}, S.footer.note)); }
 }
 
