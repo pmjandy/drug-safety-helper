@@ -104,6 +104,7 @@ function viewName(params) {
   let timer;
   const run = async () => {
     const q = input.value;
+    syncTips();
     history.replaceState(null, '', q ? `/search?q=${encodeURIComponent(q)}` : '/search');
     if (!q.trim()) { out.replaceChildren(); return; }
     out.replaceChildren(loading());
@@ -120,11 +121,36 @@ function viewName(params) {
     } catch { out.replaceChildren(loadError(run)); }
   };
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 200); });
+  const syncTips = () => { tips.hidden = !!input.value.trim(); };
+  const tips = h('aside', { class: 'tips', 'aria-labelledby': 'tips-title' },
+    h('h2', { id: 'tips-title' }, S.name.tryTitle),
+    h('div', { class: 'tip-chips' }, S.name.examples.map((w) => h('button', { type: 'button', class: 'tip', onclick: () => { input.value = w; clearTimeout(timer); run(); input.focus(); } }, w))));
+  input.addEventListener('input', () => syncTips());
   const form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); clearTimeout(timer); run(); } },
-    h('label', { for: 'q' }, S.name.label), input, h('p', { id: 'q-hint', class: 'hint' }, S.name.hint));
+    h('label', { for: 'q' }, S.name.label),
+    h('div', { class: 'search-box' }, input, h('button', { type: 'submit', class: 'search-go', 'aria-label': S.name.submit }, h('span', { class: 'ico ico-search', 'aria-hidden': 'true' }))),
+    h('p', { id: 'q-hint', class: 'hint with-ico' }, h('span', { class: 'ico ico-info', 'aria-hidden': 'true' }), S.name.hint));
   if (q0) run(); else getNameIndex().catch(() => {});
   setTimeout(() => input.focus(), 0);
-  return [tabs('name'), h('h1', {}, S.name.title), form, out];
+  syncTips();
+  return [tabs('name'), h('h1', { class: 'with-ico' }, h('span', { class: 'ico ico-search', 'aria-hidden': 'true' }), S.name.title), form, tips, out];
+}
+
+// ---------- 첫 화면: 기능 고르기 ----------
+function viewHome() {
+  return Object.assign([
+    h('section', { class: 'hero' },
+      h('div', { class: 'hero-art', 'aria-hidden': 'true' }),
+      h('h1', {}, S.main.titleA, h('em', {}, S.main.titleB)),
+      h('p', { class: 'pre' }, S.main.lead)),
+    h('nav', { class: 'menu', 'aria-label': S.main.menuLabel },
+      S.main.menu.map(([href, ico, label, sub]) => link(href, { class: 'menu-card' },
+        h('span', { class: `ico ico-${ico}`, 'aria-hidden': 'true' }),
+        h('span', { class: 'menu-text' }, h('strong', {}, label), h('small', {}, sub))))),
+    h('a', { class: 'menu-card sos', href: 'tel:119' },
+      h('span', { class: 'ico ico-phone', 'aria-hidden': 'true' }),
+      h('span', { class: 'menu-text' }, h('strong', {}, S.emergency), h('small', {}, S.main.sos))),
+  ], { isHome: true });
 }
 
 // ---------- F2 모양 검색 ----------
@@ -604,7 +630,9 @@ function route() {
   else if (path === '/basket') view = viewBasket();
   else if (path === '/profile') view = viewProfile();
   else if (path === '/nearby') view = viewNearby(url.searchParams);
-  else view = viewName(url.searchParams);
+  else if (path === '/search') view = viewName(url.searchParams);
+  else view = viewHome();
+  document.body.classList.toggle('home', !!view.isHome);
   for (const a of document.querySelectorAll('.site-nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === path);
   disclaimer(path);
   app.replaceChildren(...view);
