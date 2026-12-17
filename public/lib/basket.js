@@ -1,12 +1,19 @@
 // F4 내 약 바구니 저장 (PRD 4.4)와 F6 내 정보(나이·임신 여부)
+// sessionStorage에 저장한다: 새로고침해도 남고, 탭(창)을 닫으면 브라우저가 지운다.
 export const MAX_ITEMS = 10;
 const KEY = 'drug-helper:v1';
 const empty = () => ({ schemaVersion: 1, items: [], profile: { age: null, ageMonths: null, pregnant: null } });
 
-let memory = null; // localStorage를 못 쓸 때 대신 보관
+let memory = null; // sessionStorage를 못 쓸 때 대신 보관
 export const status = { persistent: true, resetNotice: false };
 
-export function load(storage = globalThis.localStorage) {
+// 예전 버전이 localStorage에 남긴 바구니·내 정보를 지운다 (창을 닫아도 남아 있던 기록)
+export function clearLegacy(storage = globalThis.localStorage) {
+  try { storage?.removeItem(KEY); } catch { /* 저장소 사용 불가 */ }
+}
+clearLegacy();
+
+export function load(storage = globalThis.sessionStorage) {
   if (memory) return memory;
   try {
     const raw = storage.getItem(KEY);
@@ -27,7 +34,7 @@ export function load(storage = globalThis.localStorage) {
   }
 }
 
-function save(v, storage = globalThis.localStorage) {
+function save(v, storage = globalThis.sessionStorage) {
   if (memory) { memory = v; return; }
   try { storage.setItem(KEY, JSON.stringify(v)); }
   catch { status.persistent = false; memory = v; }
