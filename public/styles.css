@@ -45,7 +45,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .site-nav a:hover { background: rgba(255,255,255,.55); }
 .site-nav a[aria-current] { background: var(--ink); color: #fff; }
 .count { display: inline-block; min-width: 1.4em; padding: 0 6px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .78rem; text-align: center; }
-.site-nav a[aria-current] .count { background: var(--mint); color: var(--ink); }
+.site-nav a[aria-current] .count { background: #fff; color: var(--ink); }
 
 /* 응급 버튼: 모든 화면, 모든 스크롤 위치 (AC-F10-02) */
 .emergency { position: fixed; top: 12px; right: 12px; z-index: 20; background: var(--err); color: #fff; font-weight: 700; text-decoration: none; padding: 7px 12px; border-radius: 999px; font-size: .95rem; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
